@@ -12,7 +12,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,25 +43,17 @@ class ProductServiceImplTest {
                 .active(true)
                 .build();
 
-        productDTO = ProductDTO.builder()
-                .id(1L)
-                .sku("SKU-001")
-                .name("Test Product")
-                .description("Description")
-                .price(BigDecimal.valueOf(100.0))
-                .quantity(10)
-                .active(true)
-                .build();
+        productDTO = new ProductDTO(1L, "SKU-001", "Test Product", "Description", BigDecimal.valueOf(100.0), 10, true);
     }
 
     @Test
     void findAll_ShouldReturnListOfProductDTOs() {
-        when(repository.findAll()).thenReturn(Arrays.asList(product));
+        when(repository.findAll()).thenReturn(List.of(product));
 
         List<ProductDTO> result = service.findAll();
 
         assertEquals(1, result.size());
-        assertEquals(productDTO.getName(), result.get(0).getName());
+        assertEquals(productDTO.name(), result.get(0).name());
         verify(repository, times(1)).findAll();
     }
 
@@ -72,7 +63,7 @@ class ProductServiceImplTest {
 
         ProductDTO result = service.findById(1L);
 
-        assertEquals(productDTO.getId(), result.getId());
+        assertEquals(productDTO.id(), result.id());
         verify(repository, times(1)).findById(1L);
     }
 
@@ -86,12 +77,7 @@ class ProductServiceImplTest {
 
     @Test
     void create_ShouldReturnCreatedProductDTO() {
-        ProductDTO input = ProductDTO.builder()
-                .sku("SKU-002")
-                .name("New Product")
-                .price(BigDecimal.valueOf(50.0))
-                .quantity(5)
-                .build();
+        ProductDTO input = new ProductDTO(null, "SKU-002", "New Product", null, BigDecimal.valueOf(50.0), 5, null);
 
         Product savedProduct = Product.builder()
                 .id(2L)
@@ -107,15 +93,15 @@ class ProductServiceImplTest {
 
         ProductDTO result = service.create(input);
 
-        assertEquals(2L, result.getId());
-        assertEquals("SKU-002", result.getSku());
+        assertEquals(2L, result.id());
+        assertEquals("SKU-002", result.sku());
         verify(repository, times(1)).findBySku("SKU-002");
         verify(repository, times(1)).save(any(Product.class));
     }
 
     @Test
     void create_ShouldThrowException_WhenSkuExists() {
-        ProductDTO input = ProductDTO.builder().sku("SKU-001").build();
+        ProductDTO input = new ProductDTO(null, "SKU-001", null, null, null, null, null);
 
         when(repository.findBySku("SKU-001")).thenReturn(Optional.of(product));
 
@@ -126,7 +112,7 @@ class ProductServiceImplTest {
 
     @Test
     void create_ShouldThrowException_WhenSkuIsNull() {
-        ProductDTO input = ProductDTO.builder().sku(null).build();
+        ProductDTO input = new ProductDTO(null, null, null, null, null, null, null);
 
         assertThrows(IllegalArgumentException.class, () -> service.create(input));
         verify(repository, never()).findBySku(anyString());
@@ -134,10 +120,7 @@ class ProductServiceImplTest {
 
     @Test
     void update_ShouldReturnUpdatedProductDTO() {
-        ProductDTO updateInput = ProductDTO.builder()
-                .name("Updated Name")
-                .price(BigDecimal.valueOf(150.0))
-                .build();
+        ProductDTO updateInput = new ProductDTO(null, null, "Updated Name", null, BigDecimal.valueOf(150.0), null, null);
 
         Product updatedProduct = Product.builder()
                 .id(1L)
@@ -154,15 +137,15 @@ class ProductServiceImplTest {
 
         ProductDTO result = service.update(1L, updateInput);
 
-        assertEquals("Updated Name", result.getName());
-        assertEquals(BigDecimal.valueOf(150.0), result.getPrice());
+        assertEquals("Updated Name", result.name());
+        assertEquals(BigDecimal.valueOf(150.0), result.price());
         verify(repository, times(1)).findById(1L);
         verify(repository, times(1)).save(any(Product.class));
     }
 
     @Test
     void update_ShouldThrowException_WhenNotExists() {
-        ProductDTO updateInput = ProductDTO.builder().name("New Name").build();
+        ProductDTO updateInput = new ProductDTO(null, null, "New Name", null, null, null, null);
 
         when(repository.findById(1L)).thenReturn(Optional.empty());
 
@@ -173,7 +156,7 @@ class ProductServiceImplTest {
 
     @Test
     void update_ShouldThrowException_WhenSkuAlreadyExists() {
-        ProductDTO updateInput = ProductDTO.builder().sku("SKU-002").build();
+        ProductDTO updateInput = new ProductDTO(null, "SKU-002", null, null, null, null, null);
 
         when(repository.findById(1L)).thenReturn(Optional.of(product));
         when(repository.findBySku("SKU-002")).thenReturn(Optional.of(new Product()));

@@ -41,7 +41,7 @@ public class ProductController {
     public ResponseEntity<ProductDTO> create(@RequestBody ProductDTO productDto) {
         ProductDTO created = productService.create(productDto);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
-                .buildAndExpand(created.getId()).toUri();
+                .buildAndExpand(created.id()).toUri();
         return ResponseEntity.created(location).body(created);
     }
 

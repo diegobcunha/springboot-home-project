@@ -5,7 +5,7 @@ import com.diegocunha.javaproject.spring.project.demo.product.entity.Product;
 import com.diegocunha.javaproject.spring.project.demo.product.exception.ResourceNotFoundException;
 import com.diegocunha.javaproject.spring.project.demo.product.repository.ProductRepository;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +19,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     public List<ProductDTO> findAll() {
-        return repository.findAll().stream().map(this::toDto).collect(Collectors.toList());
+        return repository.findAll().stream().map(this::toDto).toList();
     }
 
     @Override
@@ -32,11 +32,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductDTO create(ProductDTO productDto) {
-        if (productDto.getSku() == null || productDto.getSku().isBlank()) {
+        if (productDto.sku() == null || productDto.sku().isBlank()) {
             throw new IllegalArgumentException("SKU is required");
         }
-        repository.findBySku(productDto.getSku()).ifPresent(ex -> {
-            throw new IllegalArgumentException("SKU already exists: " + productDto.getSku());
+        repository.findBySku(productDto.sku()).ifPresent(ex -> {
+            throw new IllegalArgumentException("SKU already exists: " + productDto.sku());
         });
         Product product = toEntity(productDto);
         product.setId(null);
@@ -50,18 +50,18 @@ public class ProductServiceImpl implements ProductService {
         Product existing = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id " + id));
 
-        if (productDto.getSku() != null && !productDto.getSku().isBlank() && !productDto.getSku().equals(existing.getSku())) {
-            repository.findBySku(productDto.getSku()).ifPresent(other -> {
-                throw new IllegalArgumentException("SKU already exists: " + productDto.getSku());
+        if (productDto.sku() != null && !productDto.sku().isBlank() && !productDto.sku().equals(existing.getSku())) {
+            repository.findBySku(productDto.sku()).ifPresent(other -> {
+                throw new IllegalArgumentException("SKU already exists: " + productDto.sku());
             });
-            existing.setSku(productDto.getSku());
+            existing.setSku(productDto.sku());
         }
 
-        if (productDto.getName() != null) existing.setName(productDto.getName());
-        if (productDto.getDescription() != null) existing.setDescription(productDto.getDescription());
-        if (productDto.getPrice() != null) existing.setPrice(productDto.getPrice());
-        if (productDto.getQuantity() != null) existing.setQuantity(productDto.getQuantity());
-        if (productDto.getActive() != null) existing.setActive(productDto.getActive());
+        if (productDto.name() != null) existing.setName(productDto.name());
+        if (productDto.description() != null) existing.setDescription(productDto.description());
+        if (productDto.price() != null) existing.setPrice(productDto.price());
+        if (productDto.quantity() != null) existing.setQuantity(productDto.quantity());
+        if (productDto.active() != null) existing.setActive(productDto.active());
 
         Product updated = repository.save(existing);
         return toDto(updated);
@@ -76,26 +76,26 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private ProductDTO toDto(Product entity) {
-        return ProductDTO.builder()
-                .id(entity.getId())
-                .sku(entity.getSku())
-                .name(entity.getName())
-                .description(entity.getDescription())
-                .price(entity.getPrice())
-                .quantity(entity.getQuantity())
-                .active(entity.getActive())
-                .build();
+        return new ProductDTO(
+                entity.getId(),
+                entity.getSku(),
+                entity.getName(),
+                entity.getDescription(),
+                entity.getPrice(),
+                entity.getQuantity(),
+                entity.getActive()
+        );
     }
 
     private Product toEntity(ProductDTO dto) {
         return Product.builder()
-                .id(dto.getId())
-                .sku(dto.getSku())
-                .name(dto.getName())
-                .description(dto.getDescription())
-                .price(dto.getPrice())
-                .quantity(dto.getQuantity())
-                .active(dto.getActive() == null ? true : dto.getActive())
+                .id(dto.id())
+                .sku(dto.sku())
+                .name(dto.name())
+                .description(dto.description())
+                .price(dto.price())
+                .quantity(dto.quantity())
+                .active(Objects.requireNonNullElse(dto.active(), true))
                 .build();
     }
 }
