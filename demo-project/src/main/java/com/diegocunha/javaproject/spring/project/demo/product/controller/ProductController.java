@@ -1,12 +1,10 @@
 package com.diegocunha.javaproject.spring.project.demo.product.controller;
 
 import com.diegocunha.javaproject.spring.project.demo.product.dto.ProductDTO;
-import com.diegocunha.javaproject.spring.project.demo.product.exception.ResourceNotFoundException;
 import com.diegocunha.javaproject.spring.project.demo.product.service.ProductService;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
